@@ -1,27 +1,30 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import ActionLink from './ActionLink.astro';
-import portafolio from '../assets/inicio/portafolio.png';
-import alimentos from '../assets/inicio/alimentos.png';
-import presentacion from '../assets/inicio/presentacion.png';
+import cajas from '../assets/inicio/cajas-para-tortas.jpg';
+import contenedores from '../assets/inicio/contenedores-doble-uso.jpg';
+import moldes from '../assets/inicio/moldes-de-aluminio.jpg';
+import wave from '../assets/inicio/portacomidas-wave-banner.webp';
+import vasos from '../assets/inicio/vasos-resq.jpg';
+import compostables from '../assets/inicio/portacomidas-compostables-banner.webp';
 
-const slides = [
-  { image: portafolio, label: 'Empaques para tu negocio' },
-  { image: alimentos, label: 'Opciones para servir y llevar' },
-  { image: presentacion, label: 'Envases y presentación' },
+const products = [
+  { image: cajas, label: 'Cajas para tortas en todos los tamaños' },
+  { image: contenedores, label: 'Contenedores transparentes de doble uso resq' },
+  { image: moldes, label: 'Moldes de aluminio para hornear' },
+  { image: wave, label: 'Portacomidas Wave térmicos y biodegradables' },
+  { image: vasos, label: 'Vasos resq con tapa domo' },
+  { image: compostables, label: 'Portacomidas compostables con divisiones' },
 ];
+const slides = await Promise.all(products.map(async (product) => ({
+  ...product,
+  backdrop: (await getImage({ src: product.image, width: 240, format: 'webp', quality: 55 })).src,
+})));
 ---
 
 <section class="home-carousel" aria-labelledby="hero-title" aria-roledescription="carrusel" data-hero-carousel>
-  <div class="carousel-images" aria-hidden="true">
-    {slides.map((slide, index) => (
-      <div class:list={['carousel-image', { 'is-active': index === 0 }]} hidden={index !== 0} data-slide data-label={slide.label}>
-        <Image src={slide.image} alt="" widths={[640, 1024, 1536]} sizes="100vw" format="webp" quality={85} loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : 'auto'} />
-      </div>
-    ))}
-  </div>
-  <div class="container carousel-content">
+  <div class="carousel-content">
     <div class="carousel-copy">
       <p class="eyebrow"><span class="eyebrow-line"></span> Plásticos Santuario · Caucasia</p>
       <h1 id="hero-title">Lo que necesitas para <span>empacar, servir y presentar mejor.</span></h1>
@@ -29,15 +32,44 @@ const slides = [
       <div class="carousel-action"><ActionLink href="#lineas">Conoce nuestros productos</ActionLink></div>
     </div>
   </div>
-  <div class="carousel-controls" data-carousel-controls hidden>
-    <button class="carousel-arrow carousel-arrow--previous" type="button" data-previous aria-label="Ver imagen anterior"><ChevronLeft size={30} aria-hidden="true" /></button>
-    <div class="carousel-dots" role="group" aria-label="Elegir imagen del carrusel">
-      {slides.map((slide, index) => <button class="carousel-dot" type="button" data-dot aria-label={`Ver imagen ${index + 1}: ${slide.label}`} aria-current={index === 0 ? 'true' : 'false'}><span></span></button>)}
+  <div class="carousel-visual">
+    <div class="carousel-images">
+      {slides.map((slide, index) => (
+        <div
+          class:list={['carousel-image', { 'is-active': index === 0 }]}
+          hidden={index !== 0}
+          aria-hidden={index !== 0 ? 'true' : undefined}
+          style={`--slide-backdrop: url("${slide.backdrop}")`}
+          data-slide
+        >
+          <Image
+            src={slide.image}
+            alt={slide.label}
+            widths={[360, 640, 1024, slide.image.width]}
+            sizes="(max-width: 900px) 100vw, 56vw"
+            format="webp"
+            quality={85}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : 'auto'}
+          />
+        </div>
+      ))}
     </div>
-    <button class="carousel-arrow carousel-arrow--next" type="button" data-next aria-label="Ver imagen siguiente"><ChevronRight size={30} aria-hidden="true" /></button>
-    <span class="carousel-status" aria-live="polite" aria-atomic="true" data-carousel-status>Imagen 1 de {slides.length}: {slides[0].label}</span>
+    <div class="carousel-controls" data-carousel-controls hidden>
+      <button class="carousel-arrow carousel-arrow--previous" type="button" data-previous aria-label="Ver imagen anterior">
+        <ChevronLeft size={26} aria-hidden="true" />
+      </button>
+      <div class="carousel-dots" role="group" aria-label="Elegir imagen del carrusel">
+        {slides.map((slide, index) => (
+          <button class="carousel-dot" type="button" data-dot aria-label={`Ver imagen ${index + 1}: ${slide.label}`} aria-current={index === 0 ? 'true' : 'false'}><span></span></button>
+        ))}
+      </div>
+      <button class="carousel-arrow carousel-arrow--next" type="button" data-next aria-label="Ver imagen siguiente">
+        <ChevronRight size={26} aria-hidden="true" />
+      </button>
+      <span class="sr-only" aria-live="polite" aria-atomic="true" data-carousel-status></span>
+    </div>
   </div>
-  <p class="carousel-caption">Imágenes ilustrativas de las líneas de producto.</p>
 </section>
 
 <script>
@@ -46,85 +78,173 @@ const slides = [
     const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-dot]')];
     const controls = carousel.querySelector<HTMLElement>('[data-carousel-controls]');
     const status = carousel.querySelector<HTMLElement>('[data-carousel-status]');
+    if (slides.length < 2 || !controls) continue;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
-    const show = (index: number) => {
-      current = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
-      if (status) status.textContent = `Imagen ${current + 1} de ${slides.length}: ${slides[current].dataset.label}`;
-    };
-    if (slides.length > 1 && controls) {
-      // CSS keeps inactive images invisible while allowing both sides of the transition to render.
-      slides.forEach((slide) => { slide.hidden = false; });
-      controls.hidden = false;
-      controls.querySelector('[data-previous]')?.addEventListener('click', () => show(current - 1));
-      controls.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
-      dots.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
-      controls.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        show(current + (event.key === 'ArrowLeft' ? -1 : 1));
-        if (dots.includes(document.activeElement as HTMLButtonElement)) dots[current].focus();
-      });
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (!reducedMotion.matches && !document.hidden) {
+        timer = window.setTimeout(() => show(current + 1), 5000);
+      }
     }
+
+    function show(index: number, announce = false) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === current);
+        slide.setAttribute('aria-hidden', String(i !== current));
+      });
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+      if (announce && status) {
+        const label = slides[current].querySelector('img')?.alt ?? '';
+        status.textContent = `Imagen ${current + 1} de ${slides.length}: ${label}`;
+      }
+      schedule();
+    }
+
+    slides.forEach((slide) => { slide.hidden = false; });
+    controls.hidden = false;
+    controls.querySelector('[data-previous]')?.addEventListener('click', () => show(current - 1, true));
+    controls.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1, true));
+    dots.forEach((dot, index) => dot.addEventListener('click', () => show(index, true)));
+    controls.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      show(current + (event.key === 'ArrowLeft' ? -1 : 1), true);
+      if (dots.some((dot) => dot === document.activeElement)) dots[current].focus();
+    });
+    reducedMotion.addEventListener('change', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
   }
 </script>
 
 <style>
-  .home-carousel { position: relative; isolation: isolate; overflow: hidden; background: var(--color-cream); }
-  .carousel-images, .carousel-image { position: absolute; inset: 0; z-index: -2; }
-  .carousel-images { overflow: hidden; }
-  .carousel-image { opacity: 0; visibility: hidden; transform: translateX(24px); transition: opacity .65s ease, transform .65s var(--ease), visibility .65s; }
-  .carousel-image.is-active { opacity: 1; visibility: visible; transform: translateX(0); }
-  .carousel-image[hidden] { display: none; }
-  .carousel-image img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: right center; }
-  .home-carousel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #f7f5eef5 0%, #f7f5eeeb 28%, #f7f5ee8c 44%, #f7f5ee00 65%); }
-  .carousel-content { display: flex; align-items: center; min-height: clamp(620px, 46vw, 760px); padding-block: 64px 90px; }
-  .carousel-copy { width: 46%; max-width: 560px; }
-  h1 { margin: 22px 0; color: var(--color-forest); font-family: var(--font-display); font-size: clamp(40px, 3.8vw, 58px); font-weight: 800; line-height: 1.06; letter-spacing: -.05em; }
+  .home-carousel {
+    --art-ratio: 1.18;
+    --copy-width: min(550px, 43vw);
+    --copy-offset: max(72px, (100vw - 1240px) / 2);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: clamp(550px, 38vw, 760px);
+    background: var(--color-cream);
+  }
+  .carousel-content {
+    position: relative;
+    z-index: 1;
+    width: min(1240px, calc(100% - 144px));
+    margin-inline: auto;
+    padding-block: 56px 88px;
+    pointer-events: none;
+  }
+  .carousel-copy { width: var(--copy-width); max-width: 100%; pointer-events: auto; }
+  h1 { margin: 22px 0; color: var(--color-forest); font-family: var(--font-display); font-size: clamp(38px, 3.8vw, 58px); font-weight: 800; line-height: 1.06; letter-spacing: -.05em; }
   h1 span { color: var(--color-green); }
   .carousel-description { margin: 0; color: #344b3c; font-size: 16px; line-height: 1.8; }
   .carousel-action { margin-top: 28px; }
-  .carousel-controls[hidden] { display: none; }
-  .carousel-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 48px; height: 56px; padding: 0; border: 1px solid #ffffff80; border-radius: 12px; color: var(--color-forest); background: #ffffffb8; cursor: pointer; transform: translateY(-50%); }
+  .carousel-visual { position: absolute; inset: 0; }
+  .carousel-images { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+  .carousel-image {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    display: grid;
+    justify-items: end;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .65s ease, visibility 0s linear .65s;
+  }
+  .carousel-image[hidden], .carousel-controls[hidden] { display: none; }
+  .carousel-image.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .carousel-image::before, .carousel-image::after { content: ''; position: absolute; }
+  .carousel-image::before {
+    z-index: -2;
+    inset: -64px -64px -64px 29%;
+    background: var(--slide-backdrop) right center / cover;
+    filter: blur(38px) saturate(.65);
+  }
+  .carousel-image::after {
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, var(--color-cream) 35%, #f7f5eef5 49%, #f7f5ee80 69%, #f7f5ee26 100%);
+  }
+  .carousel-image img {
+    --art-width: min(
+      56cqw,
+      calc(100cqw - var(--copy-offset) - var(--copy-width)),
+      calc(100cqh * var(--art-ratio))
+    );
+    display: block;
+    width: var(--art-width);
+    height: calc(var(--art-width) / var(--art-ratio));
+    object-fit: cover;
+    mask-image: linear-gradient(to right, transparent, #000 5%),
+      linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
+    mask-composite: intersect;
+  }
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 54px;
+    padding: 0;
+    border: 1px solid #ffffff90;
+    border-radius: 12px;
+    color: var(--color-forest);
+    background: #ffffffe0;
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+  .carousel-arrow:hover { background: #fff; }
   .carousel-arrow--previous { left: 14px; }
   .carousel-arrow--next { right: 14px; }
-  .carousel-arrow:hover { background: #fff; }
-  .carousel-dots { position: absolute; bottom: 28px; left: 50%; display: flex; gap: 2px; padding: 0 7px; border: 1px solid #ffffff80; border-radius: 99px; background: #ffffffb8; transform: translateX(-50%); }
-  .carousel-dot { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .carousel-dots {
+    position: absolute;
+    z-index: 2;
+    bottom: 15px;
+    left: 50%;
+    display: flex;
+    padding-inline: 5px;
+    border-radius: 99px;
+    background: #ffffffe0;
+    transform: translateX(-50%);
+  }
+  .carousel-dot { display: grid; place-items: center; width: clamp(30px, 5vw, 44px); height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
   .carousel-dot span { width: 8px; height: 8px; border-radius: 99px; background: #758779; transition: width .2s ease, background .2s ease; }
-  .carousel-dot[aria-current='true'] span { width: 24px; background: var(--color-green); }
-  button:focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; }
-  .carousel-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .carousel-caption { position: absolute; left: 20px; bottom: 8px; margin: 0; padding: 3px 7px; border-radius: 4px; background: #f7f5eedb; color: #344b3c; font-size: 10px; }
-  @media (min-width: 1021px) and (max-width: 1399px) {
-    .carousel-content { width: calc(100% - 160px); }
-    .carousel-copy { width: 49%; }
-  }
-  @media (min-width: 1400px) { .carousel-content { width: min(1240px, calc(100% - 180px)); } }
-  @media (max-width: 1020px) {
-    .carousel-content { min-height: 0; padding-block: 38px 340px; }
-    .carousel-copy { width: 100%; max-width: none; }
-    h1 { max-width: 600px; font-size: clamp(34px, 6.5vw, 46px); margin-block: 18px; }
-    .carousel-description { max-width: 620px; font-size: 15px; line-height: 1.7; }
-    .carousel-images { top: auto; height: 340px; }
-    .carousel-image img { object-fit: cover; object-position: right 65%; }
-    .home-carousel::before { background: linear-gradient(180deg, #f7f5ee 0%, #f7f5ee 55%, #f7f5ee00 75%); }
-    .carousel-arrow { top: auto; bottom: 130px; width: 44px; height: 48px; transform: none; }
-    .carousel-arrow--previous { left: 10px; }
-    .carousel-arrow--next { right: 10px; }
-    .carousel-dots { bottom: 28px; }
-    .carousel-caption { left: 10px; bottom: 4px; font-size: 9px; }
-  }
-  @media (min-width: 541px) and (max-width: 1020px) {
-    .carousel-image img { object-fit: contain; object-position: right center; }
+  .carousel-dot[aria-current='true'] span { width: 20px; background: var(--color-green); }
+  button:focus-visible { outline: 3px solid var(--color-red); outline-offset: -3px; }
+  @media (max-width: 900px) {
+    .home-carousel { min-height: 0; }
+    .carousel-content { width: min(100% - 40px, 650px); padding-block: 32px 28px; }
+    .carousel-copy { width: 100%; }
+    h1 { font-size: clamp(34px, 6.5vw, 46px); margin-block: 18px; }
+    .carousel-description { font-size: 15px; line-height: 1.7; }
+    .carousel-visual { position: relative; height: calc(min(100vw, 720px) / var(--art-ratio) + 44px); }
+    .carousel-image { justify-items: center; padding: 0 0 44px; }
+    .carousel-image img {
+      --art-width: min(100cqw, 720px);
+      mask-image: linear-gradient(to right, transparent, #000 1.5%, #000 98.5%, transparent),
+        linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
+    }
+    .carousel-image::before { inset: -64px; }
+    .carousel-image::after { background: linear-gradient(180deg, var(--color-cream), #f7f5ee66 42%, #f7f5ee99); }
+    .carousel-arrow { z-index: 1; top: calc(50% - 22px); width: 40px; height: 44px; }
+    .carousel-arrow--previous { left: 6px; }
+    .carousel-arrow--next { right: 6px; }
+    .carousel-dots { bottom: 5px; }
   }
   @media (max-width: 400px) {
-    .carousel-content { width: calc(100% - 40px); }
     .carousel-action :global(.action-link) { width: 100%; padding-inline: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .carousel-dot span, .carousel-image { transition: none; }
-    .carousel-image { transform: none; }
+    .carousel-image, .carousel-dot span { transition: none; }
   }
 </style>

@@ -4,38 +4,27 @@ import { business, whatsappUrl } from '../data/site';
 import { legal, legalLinks } from '../data/legal';
 ---
 
-<LegalLayout current="terms" title="Términos y condiciones" description="Condiciones de uso del sitio informativo de Plásticos Santuario y de sus canales de consulta y atención.">
-  <h2>1. Identificación y alcance</h2>
-  <p>Este sitio corresponde a <strong>{legal.responsibleName}</strong>, NIT <strong>{legal.taxId}</strong>, con domicilio y dirección de atención en {legal.confirmedAddress}, que utiliza el nombre comercial Plásticos Santuario. Los canales de contacto se encuentran al final de esta página.</p>
-  <p>La web presenta el negocio, sus líneas de productos, su historia, ubicación y cobertura. No cuenta con carrito, pagos ni confirmación de pedidos en línea. Las consultas comerciales se atienden por los canales indicados. Navegar por el sitio no constituye una compra ni autoriza por sí mismo el tratamiento de datos personales para publicidad.</p>
+<LegalLayout current="terms" title="Términos y condiciones" description="Conoce cómo consultar productos, confirmar una compra y solicitar atención a Plásticos Santuario.">
+  <h2>1. Quiénes somos</h2>
+  <p>Plásticos Santuario es el nombre comercial de <strong>{legal.responsibleName}</strong>, NIT <strong>{legal.taxId}</strong>. Nuestro domicilio y punto de atención están en {legal.confirmedAddress}.</p>
+  <p>En este sitio puedes conocer nuestras líneas de productos, consultar dónde atendemos y enviarnos preguntas. El sitio no permite confirmar pedidos ni realizar pagos. Si decides comprar por otro canal, se aplicarán las condiciones de esa operación y los derechos que correspondan a su modalidad.</p>
 
-  <h2>2. Información sobre productos y consultas</h2>
-  <p>Las imágenes y descripciones orientan sobre las familias del portafolio. Algunas imágenes son ilustrativas y no identifican una referencia disponible. Antes de confirmar un pedido, consulta material, dimensiones, uso previsto, cantidad, precio total, impuestos que correspondan, disponibilidad y condiciones de entrega.</p>
-  <p>Las características técnicas y ambientales se verifican para cada referencia. No se presume que todos los productos tengan la misma composición, certificación, aptitud para alimentos o condiciones de disposición. Las condiciones concretas de una oferta y los compromisos informados al cliente deben respetarse; este aviso no permite desconocerlos ni limitar los derechos del consumidor.</p>
+  <h2>2. Información de productos y condiciones de compra</h2>
+  <p>Las fotos muestran ejemplos de nuestros productos. Para elegir una referencia, consúltanos por su material, medidas, uso previsto y disponibilidad. Las características como la aptitud para alimentos y las condiciones de compostaje dependen del producto.</p>
+  <p>Antes de confirmar un pedido, te informaremos el precio total con los impuestos que correspondan, los costos de envío, si los hay, y las condiciones de pago y entrega. Respetamos los compromisos de cada oferta y pedido. El mapa de cobertura sirve para ubicar los destinos. Consulta con nuestro equipo las condiciones de entrega para tu dirección.</p>
 
-  <h2>3. Uso del formulario</h2>
-  <p><strong>El formulario es actualmente una vista previa deshabilitada: no recoge ni envía mensajes.</strong> Mientras se habilita, utiliza <a href={whatsappUrl('Hola, quiero consultar opciones para mi negocio.')} target="_blank" rel="noopener noreferrer">WhatsApp al {business.phoneDisplay}</a>.</p>
-  <p>Cuando se habilite, su finalidad será recibir consultas sobre productos y contactar a quien las realiza. Una consulta no equivale a aceptar un pedido, reservar inventario, aprobar un crédito o garantizar una entrega. La aceptación de una oferta y sus condiciones se confirmará por el canal de atención correspondiente.</p>
-  <p>Suministra información veraz, propia o que estés autorizado a compartir, y únicamente los datos necesarios para tu consulta. No incluyas contraseñas, datos de tarjetas, documentos de identidad completos, información de salud ni datos de menores de edad en el mensaje.</p>
+  <h2>3. Cómo usar el formulario</h2>
+  <p>El <a href="/#contacto">formulario de contacto</a> sirve para pedir información sobre productos y recibir una respuesta de nuestro equipo. También puedes escribirnos por <a href={whatsappUrl('Hola, quiero consultar opciones para mi negocio.')} target="_blank" rel="noopener noreferrer">WhatsApp al {business.phoneDisplay}</a>. Enviar una consulta no reserva inventario ni confirma una compra.</p>
+  <p>Comparte solo lo necesario para responderte. Evita incluir contraseñas, números de tarjetas, documentos de identidad completos, datos sensibles o información de menores de edad. Antes de enviar, podrás leer el aviso y marcar la casilla de autorización. El permiso cubre la atención de tu consulta. La <a href={legalLinks.privacy}>Política de tratamiento de datos personales</a> explica el uso de tus datos y cómo ejercer tus derechos.</p>
 
-  <h2>4. Datos personales y autorización</h2>
-  <p>El tratamiento se explica en la <a href={legalLinks.privacy}>Política de tratamiento de datos personales</a>, donde se detallan las finalidades, los derechos y el procedimiento de consultas y reclamos. La autorización del formulario será previa, informada y mediante una casilla sin marcar de antemano; deberá poder consultarse posteriormente.</p>
-  <p>Solicitar orientación no implica aceptar campañas publicitarias. Cualquier uso promocional adicional requerirá información y autorización separadas cuando corresponda. La simple navegación o el silencio no se tomarán como consentimiento.</p>
+  <h2>4. Uso del sitio y servicios externos</h2>
+  <p>Puedes consultar el sitio y compartir sus enlaces. Usa el formulario para consultas legítimas y evita suplantar a otras personas, enviar contenido ilícito o afectar el funcionamiento del sitio.</p>
+  <p>Las marcas, imágenes, textos y demás recursos pertenecen a sus respectivos titulares. Las plataformas enlazadas y los mapas incorporados tienen sus propias condiciones y políticas. La política de datos explica qué ocurre al usar <a href={`${legalLinks.privacy}#servicios-externos`}>mapas y servicios externos</a>.</p>
 
-  <h2>5. Uso permitido y contenidos</h2>
-  <p>Puedes consultar y compartir los enlaces del sitio para conocer el negocio. Debes abstenerte de suplantar identidades, enviar contenido ilícito, introducir código malicioso, intentar acceder sin autorización a sistemas o datos y obstaculizar el funcionamiento de la web.</p>
-  <p>El nombre comercial, logotipos, textos, fotografías, ilustraciones y demás recursos conservan los derechos de sus respectivos titulares. Su exhibición no transfiere derechos de explotación ni permite atribuirse su autoría. Los componentes de terceros se rigen por sus licencias.</p>
+  <h2>5. Atención al consumidor</h2>
+  <p>Si tienes una pregunta o reclamo sobre una compra, contacta a nuestro equipo. Indica el producto, la fecha aproximada y lo ocurrido. Si cuentas con un comprobante, envía solo la información necesaria para identificar la operación.</p>
+  <p>Conservas tus derechos a recibir información clara y a exigir la calidad, idoneidad, seguridad y garantía de los productos en los términos de la ley. El retracto y la reversión del pago se aplican cuando se reúnen las condiciones previstas para la operación. Puedes acudir a las autoridades competentes según corresponda. <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306" target="_blank" rel="noopener noreferrer">Estatuto del Consumidor, Ley 1480 de 2011</a>.</p>
 
-  <h2>6. Enlaces, mapas y servicios externos</h2>
-  <p>WhatsApp, Instagram, Facebook, Google Maps y OpenStreetMap son servicios de terceros con sus propias condiciones y políticas. Los enlaces externos te llevan a esas plataformas. Los mapas pueden establecer conexiones con sus proveedores al cargarse, antes de que hagas clic en ellos. Consulta el apartado de servicios externos de nuestra <a href={`${legalLinks.privacy}#servicios-externos`}>política de datos</a>.</p>
-  <p>La ubicación y los destinos del mapa son referencias para orientarte. Las condiciones y la viabilidad de cada envío se acuerdan con el negocio antes de confirmarlo.</p>
-
-  <h2>7. Atención, garantías y derechos del consumidor</h2>
-  <p>Puedes comunicar una inconformidad o solicitar información por los canales indicados al final. Si tu solicitud se refiere a una compra, describe el producto y lo ocurrido y aporta el soporte de la operación si lo tienes, evitando exponer datos innecesarios.</p>
-  <p>Se respetan los derechos que resulten aplicables, incluidos información, calidad, seguridad, garantía y, cuando corresponda por la modalidad de venta, retracto o reversión del pago. Este sitio no establece renuncias a derechos ni exclusiones generales de responsabilidad. La gestión de una reclamación no exige renunciar a acudir a la autoridad competente.</p>
-
-  <h2>8. Disponibilidad, cambios y normativa</h2>
-  <p>El sitio puede requerir mantenimiento o correcciones. Los cambios de estos términos se publicarán con su versión y fecha; no modificarán retroactivamente derechos adquiridos ni autorizaciones de datos ya otorgadas. Los cambios en finalidades de tratamiento requerirán las actuaciones y autorizaciones que correspondan.</p>
-  <p>Estos términos se interpretan conforme a la legislación colombiana, sin restringir las competencias legales de las autoridades ni los derechos del consumidor. Vigencia de esta versión: {legal.effectiveDate}.</p>
-  <p>Referencias normativas: <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306" target="_blank" rel="noopener noreferrer">Ley 1480 de 2011, Estatuto del Consumidor</a>, y <a href="https://apps.procuraduria.gov.co/normograma/compilacion/docs/ley_1581_2012.htm" target="_blank" rel="noopener noreferrer">Ley 1581 de 2012, protección de datos personales</a>.</p>
+  <h2>6. Vigencia y actualizaciones</h2>
+  <p>Esta versión rige desde el {legal.effectiveDate}. Publicamos la fecha y el número de versión junto al documento. Las actualizaciones respetan los derechos y compromisos adquiridos.</p>
 </LegalLayout>

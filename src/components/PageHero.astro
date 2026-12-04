@@ -26,6 +26,10 @@ const stackedLabel = mediaTheme === 'packaging' || mediaTheme === 'food-boxes' |
   ? stackedLabels[mediaTheme]
   : undefined;
 const hasStackedLabel = stackedLabel !== undefined;
+const mobileImageSize = '(max-width: 540px) min(310px, calc(100vw - 48px))';
+const tabletMaxWidth = mediaTheme === 'service' ? 490 : 520;
+const desktopImageSize = mediaTheme === 'service' ? 'min(42vw, 510px)' : hasStackedLabel ? 'min(42vw, 520px)' : 'min(44vw, 540px)';
+const imageSizes = `${mobileImageSize}, (max-width: 950px) min(${tabletMaxWidth}px, calc(100vw - 40px)), ${desktopImageSize}`;
 ---
 
 <section class:list={['inner-hero', { 'inner-hero--with-image': backgroundImage, 'inner-hero--service': backgroundImage && mediaTheme === 'service', 'inner-hero--packaging': backgroundImage && hasStackedLabel }]} aria-labelledby="page-title">
@@ -58,7 +62,7 @@ const hasStackedLabel = stackedLabel !== undefined;
           {mediaTheme === 'eco' ? <Leaf class="inner-hero-leaf inner-hero-leaf--right" /> : <svg class="inner-hero-service-mark inner-hero-service-mark--right" viewBox="0 0 44 72" fill="none"><path d="M36 10 22 1M29 33 5 25M30 55 13 68" /></svg>}
         </div>
       )}
-      <Image src={backgroundImage} alt={backgroundImageAlt ?? `Imagen de ${breadcrumb}`} widths={[480, 960, 1440]} sizes="(max-width: 540px) 310px, (max-width: 950px) 520px, 44vw" format="webp" quality={82} decoding="async" fetchpriority="high" />
+      <Image src={backgroundImage} alt={backgroundImageAlt ?? `Imagen de ${breadcrumb}`} width={960} widths={[320, 480, 640, 960, 1080]} sizes={imageSizes} format="webp" quality={82} decoding="async" fetchpriority="high" />
     </div>
   )}
   <div class="inner-hero-ring" aria-hidden="true"></div>
