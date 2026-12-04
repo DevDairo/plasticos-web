@@ -21,7 +21,7 @@ const products = [
   { image: moldes, panorama: 'moldes-de-aluminio', label: 'Moldes de aluminio para hornear' },
   { image: wave, panorama: 'portacomidas-wave', label: 'Portacomidas Wave térmicos y biodegradables' },
   { image: vasos, panorama: 'vasos-resq', label: 'Vasos resq con tapa domo' },
-  { image: compostables, label: 'Portacomidas compostables con divisiones' },
+  { image: compostables, panorama: 'portacomidas-compostables', label: 'Portacomidas compostables con divisiones' },
 ];
 const slides = await Promise.all(products.map(async (product) => {
   const { image, panorama } = product;
