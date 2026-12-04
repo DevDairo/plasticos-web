@@ -1,5 +1,6 @@
 ---
 import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { ChevronLeft, ChevronRight } from '@lucide/astro';
 import ActionLink from './ActionLink.astro';
 import cajas from '../assets/inicio/cajas-para-tortas.jpg';
@@ -9,18 +10,33 @@ import wave from '../assets/inicio/portacomidas-wave-banner.webp';
 import vasos from '../assets/inicio/vasos-resq.jpg';
 import compostables from '../assets/inicio/portacomidas-compostables-banner.webp';
 
+const panoramas: Partial<Record<string, ImageMetadata>> = import.meta.glob<ImageMetadata>(
+  '../assets/inicio/*-panoramica.webp',
+  { eager: true, import: 'default' },
+);
+
 const products = [
-  { image: cajas, label: 'Cajas para tortas en todos los tamaños' },
-  { image: contenedores, label: 'Contenedores transparentes de doble uso resq' },
-  { image: moldes, label: 'Moldes de aluminio para hornear' },
-  { image: wave, label: 'Portacomidas Wave térmicos y biodegradables' },
-  { image: vasos, label: 'Vasos resq con tapa domo' },
+  { image: cajas, panorama: 'cajas-para-tortas', label: 'Cajas para tortas en todos los tamaños' },
+  { image: contenedores, panorama: 'contenedores-doble-uso', label: 'Contenedores transparentes de doble uso resq' },
+  { image: moldes, panorama: 'moldes-de-aluminio', label: 'Moldes de aluminio para hornear' },
+  { image: wave, panorama: 'portacomidas-wave', label: 'Portacomidas Wave térmicos y biodegradables' },
+  { image: vasos, panorama: 'vasos-resq', label: 'Vasos resq con tapa domo' },
   { image: compostables, label: 'Portacomidas compostables con divisiones' },
 ];
-const slides = await Promise.all(products.map(async (product) => ({
-  ...product,
-  backdrop: (await getImage({ src: product.image, width: 240, format: 'webp', quality: 55 })).src,
-})));
+const slides = await Promise.all(products.map(async (product) => {
+  const { image, panorama } = product;
+  const desktopImage = panorama ? panoramas[`../assets/inicio/${panorama}-panoramica.webp`] : undefined;
+  const backdrop = await getImage({ src: image, width: 240, format: 'webp', quality: 55 });
+  const desktop = desktopImage && await getImage({
+    src: desktopImage, widths: [640, 1024, desktopImage.width], format: 'webp', quality: 85,
+  });
+  const desktopBackdrop = desktopImage && await getImage({ src: desktopImage, width: 240, format: 'webp', quality: 55 });
+  const style = [`--slide-backdrop: url("${backdrop.src}")`];
+  if (desktopImage && desktopBackdrop) {
+    style.push(`--slide-wide-backdrop: url("${desktopBackdrop.src}")`, `--slide-wide-ratio: ${desktopImage.width / desktopImage.height}`);
+  }
+  return { ...product, desktop, style: style.join('; ') };
+}));
 ---
 
 <section class="home-carousel" aria-labelledby="hero-title" aria-roledescription="carrusel" data-hero-carousel>
@@ -36,22 +52,25 @@ const slides = await Promise.all(products.map(async (product) => ({
     <div class="carousel-images">
       {slides.map((slide, index) => (
         <div
-          class:list={['carousel-image', { 'is-active': index === 0 }]}
+          class:list={['carousel-image', { 'is-active': index === 0, 'carousel-image--wide': slide.desktop }]}
           hidden={index !== 0}
           aria-hidden={index !== 0 ? 'true' : undefined}
-          style={`--slide-backdrop: url("${slide.backdrop}")`}
+          style={slide.style}
           data-slide
         >
-          <Image
-            src={slide.image}
-            alt={slide.label}
-            widths={[360, 640, 1024, slide.image.width]}
-            sizes="(max-width: 900px) 100vw, 56vw"
-            format="webp"
-            quality={85}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            fetchpriority={index === 0 ? 'high' : 'auto'}
-          />
+          <picture>
+            {slide.desktop && <source media="(width > 1020px)" srcset={slide.desktop.srcSet.attribute} sizes="60vw" />}
+            <Image
+              src={slide.image}
+              alt={slide.label}
+              widths={[360, 640, 1024, slide.image.width]}
+              sizes="(max-width: 1020px) min(100vw, 720px), 60vw"
+              format="webp"
+              quality={85}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+            />
+          </picture>
         </div>
       ))}
     </div>
@@ -126,12 +145,11 @@ const slides = await Promise.all(products.map(async (product) => ({
   .home-carousel {
     --art-ratio: 1.18;
     --copy-width: min(550px, 43vw);
-    --copy-offset: max(72px, (100vw - 1240px) / 2);
     position: relative;
     isolation: isolate;
     display: grid;
     align-items: center;
-    min-height: clamp(550px, 38vw, 760px);
+    min-height: clamp(620px, 46vw, 760px);
     background: var(--color-cream);
   }
   .carousel-content {
@@ -143,50 +161,29 @@ const slides = await Promise.all(products.map(async (product) => ({
     pointer-events: none;
   }
   .carousel-copy { width: var(--copy-width); max-width: 100%; pointer-events: auto; }
-  h1 { margin: 22px 0; color: var(--color-forest); font-family: var(--font-display); font-size: clamp(38px, 3.8vw, 58px); font-weight: 800; line-height: 1.06; letter-spacing: -.05em; }
+  h1 { margin: 18px 0; color: var(--color-forest); font-family: var(--font-display); font-size: var(--hero-title-size); font-weight: 800; line-height: 1.06; letter-spacing: -.055em; }
   h1 span { color: var(--color-green); }
-  .carousel-description { margin: 0; color: #344b3c; font-size: 16px; line-height: 1.8; }
+  .carousel-description { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
   .carousel-action { margin-top: 28px; }
   .carousel-visual { position: absolute; inset: 0; }
-  .carousel-images { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+  .carousel-images { position: absolute; inset: 0 0 0 40%; overflow: hidden; }
   .carousel-image {
     position: absolute;
     inset: 0;
-    isolation: isolate;
-    display: grid;
-    justify-items: end;
-    align-items: center;
     opacity: 0;
     visibility: hidden;
     transition: opacity .65s ease, visibility 0s linear .65s;
   }
   .carousel-image[hidden], .carousel-controls[hidden] { display: none; }
   .carousel-image.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
-  .carousel-image::before, .carousel-image::after { content: ''; position: absolute; }
-  .carousel-image::before {
-    z-index: -2;
-    inset: -64px -64px -64px 29%;
-    background: var(--slide-backdrop) right center / cover;
-    filter: blur(38px) saturate(.65);
-  }
-  .carousel-image::after {
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(90deg, var(--color-cream) 35%, #f7f5eef5 49%, #f7f5ee80 69%, #f7f5ee26 100%);
-  }
+  .carousel-image picture { display: block; width: 100%; height: 100%; }
   .carousel-image img {
-    --art-width: min(
-      56cqw,
-      calc(100cqw - var(--copy-offset) - var(--copy-width)),
-      calc(100cqh * var(--art-ratio))
-    );
     display: block;
-    width: var(--art-width);
-    height: calc(var(--art-width) / var(--art-ratio));
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    mask-image: linear-gradient(to right, transparent, #000 5%),
-      linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
-    mask-composite: intersect;
+    object-position: center top;
+    mask-image: linear-gradient(to right, transparent, #0002 9%, #0008 18%, #000 28%);
   }
   .carousel-arrow {
     position: absolute;
@@ -221,25 +218,74 @@ const slides = await Promise.all(products.map(async (product) => ({
   .carousel-dot span { width: 8px; height: 8px; border-radius: 99px; background: #758779; transition: width .2s ease, background .2s ease; }
   .carousel-dot[aria-current='true'] span { width: 20px; background: var(--color-green); }
   button:focus-visible { outline: 3px solid var(--color-red); outline-offset: -3px; }
-  @media (max-width: 900px) {
+  @media (width > 1020px) {
+    .carousel-images { container-type: size; }
+    .carousel-image--wide {
+      display: grid;
+      place-items: center end;
+      isolation: isolate;
+      mask-image: linear-gradient(to right, transparent, #0002 9%, #0008 18%, #000 28%);
+    }
+    .carousel-image--wide[hidden] { display: none; }
+    .carousel-image--wide::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -24px auto -24px 0;
+      width: 25%;
+      background: var(--slide-wide-backdrop) left center / 100cqw 100% no-repeat;
+      filter: blur(12px);
+      transform: scaleX(4);
+      transform-origin: left;
+    }
+    .carousel-image--wide picture {
+      width: min(100%, calc(100cqh * var(--slide-wide-ratio)));
+      height: auto;
+      aspect-ratio: var(--slide-wide-ratio);
+    }
+    .carousel-image--wide img {
+      object-fit: contain;
+      mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent),
+        linear-gradient(to right, transparent, #000 4%);
+      mask-composite: intersect;
+    }
+  }
+  @media (max-width: 1020px) {
     .home-carousel { min-height: 0; }
-    .carousel-content { width: min(100% - 40px, 650px); padding-block: 32px 28px; }
+    .carousel-content { width: min(100% - 64px, 650px); padding-block: 32px 28px; }
     .carousel-copy { width: 100%; }
-    h1 { font-size: clamp(34px, 6.5vw, 46px); margin-block: 18px; }
     .carousel-description { font-size: 15px; line-height: 1.7; }
     .carousel-visual { position: relative; height: calc(min(100vw, 720px) / var(--art-ratio) + 44px); }
-    .carousel-image { justify-items: center; padding: 0 0 44px; }
+    .carousel-images { inset: 0; }
+    .carousel-image { isolation: isolate; display: grid; place-items: center; padding: 0 0 44px; }
+    .carousel-image picture { width: min(100%, 720px); }
     .carousel-image img {
-      --art-width: min(100cqw, 720px);
-      mask-image: linear-gradient(to right, transparent, #000 1.5%, #000 98.5%, transparent),
-        linear-gradient(to bottom, transparent, #000 2%, #000 98%, transparent);
+      object-fit: contain;
+      object-position: center;
+      mask-image: none;
     }
-    .carousel-image::before { inset: -64px; }
-    .carousel-image::after { background: linear-gradient(180deg, var(--color-cream), #f7f5ee66 42%, #f7f5ee99); }
+    .carousel-image::before, .carousel-image::after { content: ''; position: absolute; }
+    .carousel-image::before {
+      z-index: -2;
+      inset: -64px;
+      background: var(--slide-backdrop) right center / cover;
+      filter: blur(38px) saturate(.65);
+    }
+    .carousel-image::after {
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(180deg, var(--color-cream), #f7f5ee66 42%, #f7f5ee99);
+    }
     .carousel-arrow { z-index: 1; top: calc(50% - 22px); width: 40px; height: 44px; }
     .carousel-arrow--previous { left: 6px; }
     .carousel-arrow--next { right: 6px; }
     .carousel-dots { bottom: 5px; }
+  }
+  @media (max-width: 760px) {
+    .carousel-content { width: min(100% - 40px, 560px); }
+  }
+  @media (max-width: 540px) {
+    .carousel-content { width: calc(100% - 36px); }
   }
   @media (max-width: 400px) {
     .carousel-action :global(.action-link) { width: 100%; padding-inline: 16px; }

@@ -32,7 +32,7 @@ const desktopImageSize = mediaTheme === 'service' ? 'min(42vw, 510px)' : hasStac
 const imageSizes = `${mobileImageSize}, (max-width: 950px) min(${tabletMaxWidth}px, calc(100vw - 40px)), ${desktopImageSize}`;
 ---
 
-<section class:list={['inner-hero', { 'inner-hero--with-image': backgroundImage, 'inner-hero--service': backgroundImage && mediaTheme === 'service', 'inner-hero--packaging': backgroundImage && hasStackedLabel }]} aria-labelledby="page-title">
+<section class:list={['inner-hero', { 'inner-hero--plain': !backgroundImage, 'inner-hero--with-image': backgroundImage, 'inner-hero--service': backgroundImage && mediaTheme === 'service', 'inner-hero--packaging': backgroundImage && hasStackedLabel }]} aria-labelledby="page-title">
   <div class="container inner-hero-content">
     <nav aria-label="Ruta de navegación" class="breadcrumb"><a href="/">Inicio</a><ArrowRight size={14} aria-hidden="true" />{parentBreadcrumb && <><a href={parentBreadcrumb.href}>{parentBreadcrumb.label}</a><ArrowRight size={14} aria-hidden="true" /></>}<span aria-current="page">{breadcrumb}</span></nav>
     <p class="eyebrow"><span class="eyebrow-line"></span> {eyebrow}</p>
