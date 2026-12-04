@@ -9,6 +9,9 @@ import moldes from '../assets/inicio/moldes-de-aluminio.jpg';
 import wave from '../assets/inicio/portacomidas-wave-banner.webp';
 import vasos from '../assets/inicio/vasos-resq.jpg';
 import compostables from '../assets/inicio/portacomidas-compostables-banner.webp';
+import pitillos from '../assets/inicio/pitillos-de-colores.jpg';
+import vasosPet from '../assets/inicio/vasos-pet-en-u.jpg';
+import vasoConCompartimentos from '../assets/inicio/vaso-con-compartimentos.jpg';
 
 const panoramas: Partial<Record<string, ImageMetadata>> = import.meta.glob<ImageMetadata>(
   '../assets/inicio/*-panoramica.webp',
@@ -22,6 +25,9 @@ const products = [
   { image: wave, panorama: 'portacomidas-wave', label: 'Portacomidas Wave térmicos y biodegradables' },
   { image: vasos, panorama: 'vasos-resq', label: 'Vasos resq con tapa domo' },
   { image: compostables, panorama: 'portacomidas-compostables', label: 'Portacomidas compostables con divisiones' },
+  { image: pitillos, panorama: 'pitillos-de-colores', label: 'Pitillos de colores para bebidas' },
+  { image: vasosPet, panorama: 'vasos-pet-en-u', label: 'Vasos PET en U para postres' },
+  { image: vasoConCompartimentos, panorama: 'vaso-con-compartimentos', label: 'Vaso transparente con compartimentos para fruta y frutos secos' },
 ];
 const slides = await Promise.all(products.map(async (product) => {
   const { image, panorama } = product;
@@ -106,7 +112,7 @@ const slides = await Promise.all(products.map(async (product) => {
     function schedule() {
       window.clearTimeout(timer);
       if (!reducedMotion.matches && !document.hidden) {
-        timer = window.setTimeout(() => show(current + 1), 5000);
+        timer = window.setTimeout(() => show(current + 1), 3000);
       }
     }
 
@@ -209,6 +215,7 @@ const slides = await Promise.all(products.map(async (product) => {
     bottom: 15px;
     left: 50%;
     display: flex;
+    max-width: calc(100% - 16px);
     padding-inline: 5px;
     border-radius: 99px;
     background: #ffffffe0;
