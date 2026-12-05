@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+ini_set('display_errors', '0');
+
 const CONSENT_VERSION = '2026-12-03.2';
 const CONSENT_TEXT = 'Autorizo a PLASTICOS SANTUARIO CAUCASIA S.A.S. a usar mis datos para gestionar esta consulta y responderme por los medios de contacto que indiqué, de acuerdo con la Política de tratamiento de datos personales.';
+const PRIVATE_DIR = __DIR__ . '/../contacto-privado';
 const RATE_WINDOW = 3600;
 const BODY_LIMIT = 32768;
 const PRODUCT_LINES = [
@@ -84,22 +87,21 @@ function normalizedPath(string $path): string
 
 function consentDatabase(string $documentRoot): PDO
 {
-    $directory = getenv('CONTACT_DATA_DIR');
-    $dataDirectory = $directory ? realpath($directory) : false;
+    $dataDirectory = realpath(PRIVATE_DIR . '/datos');
     if ($dataDirectory === false || !is_dir($dataDirectory)) {
-        throw new RuntimeException('Configure CONTACT_DATA_DIR as an existing private directory.');
+        throw new RuntimeException('Configure private data directory as an existing private directory.');
     }
 
     $directoryPath = normalizedPath($dataDirectory) . '/';
     if (str_starts_with($directoryPath, normalizedPath($documentRoot) . '/')) {
-        throw new RuntimeException('CONTACT_DATA_DIR must be outside the web root.');
+        throw new RuntimeException('private data directory must be outside the web root.');
     }
 
     $databaseFile = $dataDirectory . DIRECTORY_SEPARATOR . 'contact.sqlite3';
     if (is_link($databaseFile) || (PHP_OS_FAMILY !== 'Windows' &&
         ((fileperms($dataDirectory) & 0077) !== 0 ||
             (file_exists($databaseFile) && (fileperms($databaseFile) & 0077) !== 0)))) {
-        throw new RuntimeException('CONTACT_DATA_DIR and its database must have private permissions.');
+        throw new RuntimeException('private data directory and its database must have private permissions.');
     }
 
     umask(0077);
@@ -120,11 +122,11 @@ function purgeExpired(PDO $db, int $now, int $retentionDays): void
     $db->prepare('DELETE FROM consent WHERE recorded_at <= ?')->execute([$now - $retentionDays * 86400]);
 }
 
-function retentionDays(): int
+function retentionDays(array $config): int
 {
-    $days = filter_var(getenv('CONTACT_RETENTION_DAYS'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 3650]]);
+    $days = filter_var($config['retention_days'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 3650]]);
     if ($days === false) {
-        throw new RuntimeException('Configure CONTACT_RETENTION_DAYS for the business retention schedule.');
+        throw new RuntimeException('Configure retention_days for the business retention schedule.');
     }
 
     return $days;
@@ -164,7 +166,7 @@ if (PHP_SAPI === 'cli') {
     }
 
     try {
-        purgeExpired(consentDatabase(__DIR__), time(), retentionDays());
+        purgeExpired(consentDatabase(__DIR__), time(), retentionDays(require PRIVATE_DIR . '/config.php'));
         exit(0);
     } catch (Throwable) {
         fwrite(STDERR, "No se pudieron purgar los datos de contacto. Revisa la configuración y los permisos.\n");
@@ -178,13 +180,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > BODY_LIMIT || $_FILES !== []) {
-    respond('invalid', 422);
-}
-
-$origin = (string) getenv('CONTACT_SITE_ORIGIN');
-$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? $origin;
-$fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin';
-if ($requestOrigin !== $origin || $fetchSite !== 'same-origin') {
     respond('invalid', 422);
 }
 
@@ -202,59 +197,51 @@ if ($name === '' || $city === '' || $message === '' || !isset(PRODUCT_LINES[$lin
     respond('invalid', 422);
 }
 
+$stage = 'config';
 try {
-    $from = (string) getenv('CONTACT_MAIL_FROM');
-    $recipient = getenv('CONTACT_MAIL_TO') ?: 'splasticos6@gmail.com';
-    $rateSecret = (string) getenv('CONTACT_RATE_SECRET');
+    $config = require PRIVATE_DIR . '/config.php';
+    $origin = $config['origin'];
     $siteHost = (string) parse_url($origin, PHP_URL_HOST);
-    $senderDomain = strtolower(substr(strrchr($from, '@') ?: '', 1));
-    $siteDomain = preg_replace('/\Awww\./', '', strtolower($siteHost));
+    $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? $origin;
+    if ($requestOrigin !== $origin || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin') {
+        respond('invalid', 422);
+    }
+
+    $recipient = $config['recipient'];
+    $rateSecret = $config['rate_secret'];
     $remoteAddress = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
     $documentRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
     $root = $documentRoot !== '' ? realpath($documentRoot) : false;
 
     if ($origin !== 'https://' . $siteHost || $siteHost === '' || $root === false || $remoteAddress === false
-        || !validEmail($from) || $senderDomain !== $siteDomain || !validEmail($recipient) || strlen($rateSecret) < 32) {
+        || !validEmail($recipient) || strlen($rateSecret) < 32) {
         throw new RuntimeException('Configure the canonical HTTPS origin, mail addresses and rate secret.');
     }
 
+    $stage = 'dependencies';
+    require PRIVATE_DIR . '/vendor/autoload.php';
+    require PRIVATE_DIR . '/servicios.php';
+    $stage = 'turnstile';
+    if (!validToken($config['turnstile_secret'], field('cf-turnstile-response', 2048), $siteHost)) {
+        respond('invalid', 422);
+    }
+
+    $stage = 'storage';
     $client = hash_hmac('sha256', inet_pton($remoteAddress), $rateSecret);
     $now = time();
-    $id = recordConsent(consentDatabase($root), $client, $now, retentionDays(), $name, $phone, $email);
+    $id = recordConsent(consentDatabase($root), $client, $now, retentionDays($config), $name, $phone, $email);
     if ($id === null) {
         header('Retry-After: ' . RATE_WINDOW);
         respond('limited', 429);
     }
 
-    $headers = [
-        'From' => $from,
-        'MIME-Version' => '1.0',
-        'Content-Type' => 'text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding' => 'quoted-printable',
-    ];
-    if ($email !== '') {
-        $headers['Reply-To'] = $email;
-    }
-
-    $body = implode("\r\n", [
-        'Referencia de la consulta: ' . $id,
-        'Fecha de recepción (UTC): ' . gmdate(DATE_ATOM, $now),
-        'Nombre: ' . $name,
-        'Teléfono o WhatsApp: ' . $phone,
-        'Correo electrónico: ' . ($email ?: 'Sin correo suministrado'),
-        'Ciudad o municipio: ' . $city,
-        'Línea de interés: ' . PRODUCT_LINES[$line],
-        '',
-        str_replace("\n", "\r\n", $message),
+    $stage = 'smtp';
+    sendContactMail($config['smtp'], $recipient, [
+        'name' => $name, 'phone' => $phone, 'email' => $email, 'city' => $city,
+        'line' => PRODUCT_LINES[$line], 'message' => $message, 'id' => $id, 'received' => $now,
     ]);
-
-    if (!@mail($recipient, 'Consulta del sitio de Plasticos Santuario', quoted_printable_encode($body), $headers)) {
-        error_log('Contact form: mail transport rejected the message.');
-        respond('error', 503);
-    }
-
     respond('sent', 200);
 } catch (Throwable $error) {
-    error_log('Contact form: processing failed (' . get_class($error) . '). Check configuration and private storage.');
+    error_log('Contact form: ' . $stage . ' failed (' . get_class($error) . ').');
     respond('error', 503);
 }

@@ -7,3 +7,6 @@ dist/
 *.log
 .tools/
 graphify-out/
+contacto-privado/config.php
+contacto-privado/datos/
+contacto-privado/vendor/

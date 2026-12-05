@@ -17,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-El resultado publicable se genera en `dist/`. El servidor debe publicar ese directorio con HTTPS, servir las rutas internas y ejecutar `/contact.php` mediante PHP. La vista previa de Astro sirve para revisar las páginas. La [guía del formulario](docs/formulario-contacto.md) explica cómo probar el correo en Windows, conectar Gmail y configurar el hosting.
+El resultado publicable se genera en `dist/`. El servidor debe publicar ese directorio con HTTPS, servir las rutas internas y ejecutar `/contact.php` mediante PHP. La vista previa de Astro sirve para revisar las páginas. La [guía del formulario](docs/formulario-contacto.md) reúne el paso a paso de Windows, el alta manual de Cloudflare Turnstile, las pruebas SMTP y el despliegue en Hostinger.
 
 ## Contenido y recursos
 
@@ -40,7 +40,7 @@ El resultado publicable se genera en `dist/`. El servidor debe publicar ese dire
 | Área | Estado | Verificación o siguiente dato |
 | --- | --- | --- |
 | Contenido y navegación | Implementados | Inicio contiene las seis líneas completas y enlaza a sus subpáginas; `/lineas/` redirige a esa sección. También están Nosotros y Cobertura. |
-| Contacto | Enlaces a WhatsApp, Instagram y teléfono, mapa embebido y formulario con endpoint PHP | Correo de recepción temporal: `splasticos6@gmail.com`. El envío depende de la configuración del hosting. |
+| Contacto | Enlaces a WhatsApp, Instagram y teléfono, mapa embebido y formulario con endpoint PHP | Destinatario de pruebas locales: `splasticos6@gmail.com`. El widget y los buzones de producción se configuran durante el despliegue. |
 | Recursos e imágenes | Ilustraciones de línea y fotos del carrusel integradas | El sitio sirve variantes WebP. Los originales de referencia se guardan en `recursos/fuentes/`. |
 | Protección de datos | Términos y política integrados y enlazados | `/informacion-legal/` y `/politica-tratamiento-datos/`. El endpoint registra evidencia de autorización. |
 | Publicación en hosting | Sitio estático de Astro con recepción de consultas en PHP | Publicar `dist/` con HTTPS y verificar el endpoint, el transporte de correo y la recepción en el buzón del negocio. |

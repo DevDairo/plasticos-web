@@ -1,0 +1,16 @@
+{
+    "name": "plasticos-santuario/contacto",
+    "description": "Correo del formulario de Plásticos Santuario",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "ext-pdo_sqlite": "*",
+        "phpmailer/phpmailer": "^7.1.1"
+    },
+    "config": {
+        "allow-plugins": {},
+        "sort-packages": true
+    }
+}
